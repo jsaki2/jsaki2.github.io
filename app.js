@@ -14,8 +14,8 @@
     themeBtn.textContent = t === 'dark' ? 'Light' : 'Dark';
     localStorage.setItem('jsaki2-theme', t);
   };
-  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
-  applyTheme(localStorage.getItem('jsaki2-theme') || (prefersDark.matches ? 'dark' : 'light'));
+  // paper is the default identity; the toggle is the only way to leave it
+  applyTheme(localStorage.getItem('jsaki2-theme') || 'light');
   themeBtn.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
   /* ── budget model ──────────────────────────────────────── */
