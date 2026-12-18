@@ -19,12 +19,11 @@
   themeBtn.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
   /* ── budget model ──────────────────────────────────────── */
-  const ARCH = { layers: 28, kvHeads: 8, headDim: 128, kvBytes: 2, overhead: 0.4 };
-  const TOPS = { '25': 12, '51': 45, '68': 75 };
+  const KV_BYTES = 2, OVERHEAD = 0.4;
 
   const el = {
-    params: $('#params'), ctx: $('#ctx'), eff: $('#eff'), bw: $('#bw'), ram: $('#ram'),
-    paramsOut: $('#params-out'), ctxOut: $('#ctx-out'), effOut: $('#eff-out'),
+    params: $('#params'), ctx: $('#ctx'), eff: $('#eff'), geom: $('#geom'), bw: $('#bw'), tops: $('#tops'), ram: $('#ram'),
+    paramsOut: $('#params-out'), ctxOut: $('#ctx-out'), effOut: $('#eff-out'), geomOut: $('#out-geom'),
     tps: $('#out-tps'), verdict: $('#out-verdict'),
     weights: $('#out-weights'), kv: $('#out-kv'), total: $('#out-total'), usable: $('#out-usable'),
     prefill: $('#out-prefill'), ttft: $('#out-ttft'), bound: $('#out-bound')
@@ -36,19 +35,20 @@
     const params = parseFloat(el.params.value);
     const ctx = parseInt(el.ctx.value, 10);
     const bits = parseInt($('input[name="bits"]:checked').value, 10);
+    const [layers, kvHeads, headDim] = el.geom.value.split(',').map(Number);
     const bw = parseFloat(el.bw.value);
+    const tops = parseFloat(el.tops.value);
     const ram = parseFloat(el.ram.value);
     const eff = parseFloat(el.eff.value) / 100;
-    const tops = TOPS[el.bw.value] ?? 45;
 
-    const weights = (params * bits) / 8;
-    const kv = (ctx * 2 * ARCH.layers * ARCH.kvHeads * ARCH.headDim * ARCH.kvBytes) / 1e9;
-    const resident = weights + kv + ARCH.overhead;
+    const weights = ((params * bits) / 8) * (bits < 16 ? 1.15 : 1);
+    const kv = (ctx * 2 * layers * kvHeads * headDim * KV_BYTES) / 1e9;
+    const resident = weights + kv + OVERHEAD;
     const decode = (bw * eff) / resident;
     const prefill = (tops * 1e12 * 0.35) / (2 * params * 1e9);
     const ttft = ctx / prefill + 0.045;
     const usable = ram * 0.45;
-    return { params, ctx, bits, bw, ram, eff, weights, kv, resident, decode, prefill, ttft, usable };
+    return { params, ctx, bits, layers, kvHeads, headDim, bw, tops, ram, eff, weights, kv, resident, decode, prefill, ttft, usable };
   }
 
   /* tween the headline figure so changing a slider feels like turning a dial */
@@ -79,7 +79,7 @@
     let max = 0;
     for (let i = 0; i <= N; i++) {
       const p = 0.5 + (13.5 * i) / N;
-      const w = (p * r.bits) / 8;
+      const w = ((p * r.bits) / 8) * (r.bits < 16 ? 1.15 : 1);
       const dec = (r.bw * r.eff) / (w + r.kv + 0.4);
       pts.push([p, dec]);
       max = Math.max(max, dec);
@@ -111,6 +111,7 @@
     el.paramsOut.textContent = `${r.params.toFixed(1)} B`;
     el.ctxOut.textContent = `${r.ctx.toLocaleString('en-US').replace(/,/g, ' ')} tok`;
     el.effOut.textContent = `${Math.round(r.eff * 100)} %`;
+    if (el.geomOut) el.geomOut.textContent = `${r.layers} layers × ${r.kvHeads} KV heads × ${r.headDim} head-dim`;
 
     setFigure(r.decode);
     drawSpark(r);
@@ -134,17 +135,17 @@
   }
 
   ['params', 'ctx', 'eff'].forEach((k) => el[k].addEventListener('input', render));
-  ['bw', 'ram'].forEach((k) => el[k].addEventListener('change', render));
+  ['geom', 'bw', 'tops', 'ram'].forEach((k) => el[k].addEventListener('change', render));
   $$('input[name="bits"]').forEach((i) => i.addEventListener('change', render));
 
-  const preset = (params, bits, ctx, bw, ram, eff) => {
-    el.params.value = params; el.ctx.value = ctx; el.bw.value = bw;
-    el.ram.value = ram; el.eff.value = eff;
+  const preset = (params, bits, ctx, geom, bw, tops, ram, eff) => {
+    el.params.value = params; el.ctx.value = ctx; el.geom.value = geom; el.bw.value = bw;
+    el.tops.value = tops; el.ram.value = ram; el.eff.value = eff;
     $$('input[name="bits"]').forEach((i) => { i.checked = String(bits) === i.value; });
     render();
   };
-  $('#preset-small').addEventListener('click', () => preset(3, 4, 4096, '51', '12', 55));
-  $('#preset-max').addEventListener('click', () => preset(7, 4, 8192, '68', '16', 65));
+  $('#preset-small').addEventListener('click', () => preset(3, 4, 4096, '28,8,128', '51', '45', '12', 55));
+  $('#preset-max').addEventListener('click', () => preset(7, 4, 8192, '28,4,128', '68', '75', '16', 65));
   render();
 
   /* ── copy ──────────────────────────────────────────────── */
@@ -196,8 +197,8 @@
     { label: 'Top of page', kind: 'jump', run: () => jump('#top') },
     { label: 'Switch theme', kind: 'action', run: () => themeBtn.click() },
     { label: 'Copy current budget', kind: 'action', run: () => copy(report(), 'copied') },
-    { label: 'Preset — 3B int4, 4K', kind: 'action', run: () => { preset(3, 4, 4096, '51', '12', 55); jump('#budget'); } },
-    { label: 'Preset — 7B int4, 8K', kind: 'action', run: () => { preset(7, 4, 8192, '68', '16', 65); jump('#budget'); } },
+    { label: 'Preset — 3B int4, 4K', kind: 'action', run: () => { preset(3, 4, 4096, '28,8,128', '51', '45', '12', 55); jump('#budget'); } },
+    { label: 'Preset — 7B int4, 8K', kind: 'action', run: () => { preset(7, 4, 8192, '28,4,128', '68', '75', '16', 65); jump('#budget'); } },
     { label: 'Email', kind: 'link', run: () => { location.href = 'mailto:jsaki2@users.noreply.github.com'; } },
     { label: 'GitHub profile', kind: 'link', run: () => window.open('https://github.com/jsaki2', '_blank', 'noopener') }
   ];
@@ -265,13 +266,12 @@
   $('#shortcuts-btn').addEventListener('click', () => shortcuts.showModal());
 
   addEventListener('keydown', (e) => {
-    const typing = /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName);
     if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
       e.preventDefault();
       palette.open ? palette.close() : (pInput.value = '', index = 0, drawPalette(), palette.showModal(), pInput.focus());
       return;
     }
-    if (typing || e.metaKey || e.ctrlKey) return;
+    if (document.activeElement !== document.body || e.metaKey || e.ctrlKey) return;
     if (e.key === 't') themeBtn.click();
     if (e.key === '?') { e.preventDefault(); shortcuts.showModal(); }
   });

@@ -31,15 +31,14 @@
 <main id="top">
 
   <section class="intro">
-    <h1>I build Android apps, and <em>the inference stack underneath them</em>.</h1>
+    <h1>I'm learning Android from the OS up, and <em>the inference stack underneath it</em>.</h1>
     <p class="standfirst">
-      Quantized language models that run on the phone: no network call, streaming into Compose
-      without dropping a frame, staying inside the memory and thermal budget the hardware
-      actually has. Kotlin and Compose above, LiteRT / llama.cpp / NNAPI below.
+      Small quantized models that run on the phone: no network call, streaming into Compose,
+      staying inside the memory and thermal budget the hardware actually has.
     </p>
     <dl class="meta">
       <div><dt>Working on</dt><dd>on-device inference, edge retrieval over local notes</dd></div>
-      <div><dt>Comfortable with</dt><dd>Binder &amp; HAL, quantization, token streaming, log-driven debugging</dd></div>
+      <div><dt>Learning</dt><dd>AP / EC / BIOS boot path, quantization, NPU / GPU delegates</dd></div>
       <div><dt>Elsewhere</dt><dd><a href="https://github.com/jsaki2">GitHub</a> · <a href="mailto:jsaki2@users.noreply.github.com">Email</a></dd></div>
     </dl>
   </section>
@@ -80,11 +79,30 @@
           </fieldset>
 
           <label class="field">
+            <span class="field-label">Geometry</span>
+            <select id="geom">
+              <option value="24,2,64">Qwen2.5-0.5B · 24L · 2×64</option>
+              <option value="28,8,128" selected>Llama-3.2-3B · 28L · 8×128</option>
+              <option value="28,4,128">Qwen2.5-7B · 28L · 4×128</option>
+              <option value="48,8,128">Qwen2.5-14B · 48L · 8×128</option>
+            </select>
+          </label>
+
+          <label class="field">
             <span class="field-label">Bandwidth</span>
             <select id="bw">
               <option value="25">LPDDR5 · 25 GB/s</option>
               <option value="51" selected>LPDDR5X · 51 GB/s</option>
               <option value="68">LPDDR5T · 68 GB/s</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">NPU</span>
+            <select id="tops">
+              <option value="12">12 TOPS</option>
+              <option value="45" selected>45 TOPS</option>
+              <option value="75">75 TOPS</option>
             </select>
           </label>
 
@@ -98,8 +116,8 @@
           </label>
         </form>
 
-        <div class="readout" aria-live="polite">
-          <p class="figure"><span id="out-tps">11.8</span><span class="figure-unit">tok/s decode</span></p>
+        <div class="readout">
+          <p class="figure"><span id="out-tps">10.8</span><span class="figure-unit">tok/s decode</span></p>
           <svg class="spark" id="spark" viewBox="0 0 160 50" aria-hidden="true">
             <path class="spark-area" id="spark-area" d=""></path>
             <path class="spark-line" id="spark-line" d=""></path>
@@ -108,7 +126,7 @@
             <text class="spark-ax" x="0" y="49">0.5B</text>
             <text class="spark-ax" x="160" y="49" text-anchor="end">14B</text>
           </svg>
-          <p class="verdict" id="out-verdict" role="status">—</p>
+          <p class="verdict" id="out-verdict" role="status" aria-live="polite">—</p>
 
           <table class="figures">
             <caption class="sr-only">Estimated memory and latency</caption>
@@ -125,28 +143,30 @@
 
           <p class="actions">
             <button class="link" type="button" id="preset-small">3B int4</button>
-            <button class="link" type="button" id="preset-max">7B int4</button>
+            <button class="link" type="button" id="preset-max">7B int4 · 8K · 16 GB</button>
             <button class="link" type="button" id="copy-report">Copy as text</button>
           </p>
         </div>
       </div>
 
       <p class="note">
-        decode ≈ bandwidth × efficiency ÷ resident bytes · first token ≈ context ÷ prefill rate.
-        KV cache counted at fp16, 28 layers × 8 KV heads × 128 head-dim, 45 % of RAM budgeted for the model.
+        decode ≈ bandwidth × efficiency ÷ resident bytes · first token ≈ context ÷ prefill rate + 45 ms setup
+        (35 % NPU utilisation). int4/int8 weights include 1.15× overhead for group scales and embeddings;
+        KV cache counted at fp16 (<span id="out-geom">28 layers × 8 KV heads × 128 head-dim</span>),
+        45 % of RAM budgeted for the model.
       </p>
 
       <table class="reference">
-        <caption>Reference points, 12 GB device at 51 GB/s and 55 % efficiency</caption>
+        <caption>Reference points, 12 GB device at 51 GB/s, 45 TOPS, 55 % efficiency</caption>
         <thead>
           <tr><th scope="col">Model</th><th scope="col">Context</th><th scope="col" class="r">Resident</th><th scope="col" class="r">Decode</th><th scope="col" class="r">First token</th></tr>
         </thead>
         <tbody>
-          <tr><td>0.5B int4</td><td>2 048</td><td class="r">0.88 GB</td><td class="r">31.7 tok/s</td><td class="r">0.18 s</td></tr>
-          <tr><td>3B int4</td><td>4 096</td><td class="r">2.37 GB</td><td class="r">11.8 tok/s</td><td class="r">1.61 s</td></tr>
-          <tr><td>3B int8</td><td>4 096</td><td class="r">3.87 GB</td><td class="r">7.2 tok/s</td><td class="r">1.61 s</td></tr>
-          <tr><td>7B int4</td><td>4 096</td><td class="r">4.37 GB</td><td class="r">6.4 tok/s</td><td class="r">3.69 s</td></tr>
-          <tr><td>7B int4</td><td>8 192</td><td class="r">4.84 GB</td><td class="r">5.8 tok/s</td><td class="r">7.33 s</td></tr>
+          <tr><td>0.5B int4</td><td>2 048</td><td class="r">0.71 GB</td><td class="r">39.4 tok/s</td><td class="r">0.18 s</td></tr>
+          <tr><td>3B int4</td><td>4 096</td><td class="r">2.59 GB</td><td class="r">10.8 tok/s</td><td class="r">1.61 s</td></tr>
+          <tr><td>3B int8</td><td>4 096</td><td class="r">4.32 GB</td><td class="r">6.5 tok/s</td><td class="r">1.61 s</td></tr>
+          <tr><td>7B int4</td><td>4 096</td><td class="r">4.66 GB</td><td class="r">6.0 tok/s</td><td class="r">3.69 s</td></tr>
+          <tr><td>7B int4</td><td>8 192</td><td class="r">4.89 GB</td><td class="r">5.7 tok/s</td><td class="r">7.33 s</td></tr>
         </tbody>
       </table>
     </div>
@@ -157,12 +177,11 @@
     <div class="body">
       <h2>Stack</h2>
       <dl class="list">
-        <div><dt>Android</dt><dd>Kotlin · Jetpack Compose · Coroutines/Flow · Room · WorkManager · Gradle · Perfetto</dd></div>
-        <div><dt>Platform</dt><dd>AOSP internals · Binder/AIDL · HAL · kernel and driver reading · power and thermal</dd></div>
-        <div><dt>On-device AI</dt><dd>LiteRT · ONNX Runtime Mobile · llama.cpp · MediaPipe · ExecuTorch</dd></div>
-        <div><dt>Model work</dt><dd>int4/int8 quantization · LoRA · KV-cache budgeting · speculative decoding · token streaming</dd></div>
-        <div><dt>Hardware</dt><dd>Hexagon/NNAPI delegates · GPU delegates · CPU NEON paths · memory and thermal profiling</dd></div>
-        <div><dt>Tooling</dt><dd>Python · C/C++ · TypeScript · Docker · git worktrees · LLM-agent workflows</dd></div>
+        <div><dt>Android / OS</dt><dd>AP / EC / BIOS boot path · kernel and drivers · power and thermal</dd></div>
+        <div><dt>On-device AI</dt><dd>LiteRT · llama.cpp · ONNX Runtime · vendor NPU delegates · GPU / CPU paths</dd></div>
+        <div><dt>Quantization</dt><dd>int4 / int8 weight-only · group size · KV-cache budgeting · token streaming</dd></div>
+        <div><dt>Edge retrieval</dt><dd>RAG over local notes · memory budget sharing</dd></div>
+        <div><dt>Reading</dt><dd>ggml backend · ExecuTorch delegates · Android thermal HAL · Perfetto</dd></div>
       </dl>
     </div>
   </section>
@@ -211,6 +230,6 @@
   <form method="dialog"><button class="link">Close</button></form>
 </dialog>
 
-<script src="app.js?v=20261218h"></script>
+<script src="app.js?v=20261218i"></script>
 </body>
 </html>
