@@ -48,8 +48,9 @@
     <div class="body">
       <h2>Memory and speed budget</h2>
       <p class="lede">
-        The arithmetic I use before committing to a model size. Weights and KV cache are exact;
-        decode speed assumes a bandwidth-bound kernel, so treat it as a ceiling, not a promise.
+        The arithmetic I use before committing to a model size. Weights are a lower bound — int4 and
+        int8 files run 10–25 % larger in practice — the KV cache is exact for the geometry below, and
+        decode speed is a bandwidth-bound ceiling, not a promise.
       </p>
 
       <div class="calc">
@@ -230,6 +231,6 @@
   <form method="dialog"><button class="link">Close</button></form>
 </dialog>
 
-<script src="app.js?v=20261218i"></script>
+<script src="app.js?v=20261218j"></script>
 </body>
 </html>
