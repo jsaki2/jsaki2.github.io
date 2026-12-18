@@ -14,7 +14,8 @@
     themeBtn.textContent = t === 'dark' ? 'Light' : 'Dark';
     localStorage.setItem('jsaki2-theme', t);
   };
-  applyTheme(localStorage.getItem('jsaki2-theme') || 'light');
+  const prefersDark = window.matchMedia('(prefers-color-scheme: dark)');
+  applyTheme(localStorage.getItem('jsaki2-theme') || (prefersDark.matches ? 'dark' : 'light'));
   themeBtn.addEventListener('click', () => applyTheme(root.dataset.theme === 'dark' ? 'light' : 'dark'));
 
   /* ── budget model ──────────────────────────────────────── */
