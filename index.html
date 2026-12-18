@@ -48,9 +48,8 @@
     <div class="body">
       <h2>Memory and speed budget</h2>
       <p class="lede">
-        The arithmetic I use before committing to a model size. Weights are a lower bound — int4 and
-        int8 files run 10–25 % larger in practice — the KV cache is exact for the geometry below, and
-        decode speed is a bandwidth-bound ceiling, not a promise.
+        Rough estimates I use before committing to a model size. Resident memory includes a fixed
+        0.40 GB runtime allowance (not re-read per token), and NPU TOPS assume a compatible precision.
       </p>
 
       <div class="calc">
@@ -193,9 +192,9 @@
       <h2>Notes</h2>
       <ol class="notes">
         <li><p><b>Offline first.</b> The network is an optimisation, not a dependency. Anything that has to work on a plane has to work in the code.</p></li>
-        <li><p><b>Measure on the device.</b> Desktop benchmarks lie about phones; throttling arrives before the third prompt.</p></li>
+        <li><p><b>Measure on the device.</b></p></li>
         <li><p><b>Latency is the feature.</b> Time to first token decides whether people keep using it. Throughput is what you tune afterwards.</p></li>
-        <li><p><b>Small models, good retrieval.</b> A well-fed 3B beats a starved 70B, and fits in the afternoon.</p></li>
+        <li><p><b>Small models, good retrieval.</b></p></li>
         <li><p><b>Privacy is architecture.</b> Data that never leaves the device cannot leak from a server that never had it.</p></li>
       </ol>
     </div>
@@ -231,6 +230,6 @@
   <form method="dialog"><button class="link">Close</button></form>
 </dialog>
 
-<script src="app.js?v=20261218j"></script>
+<script src="app.js?v=20261218k"></script>
 </body>
 </html>

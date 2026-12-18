@@ -56,18 +56,20 @@
   function setFigure(target) {
     const node = el.tps;
     const fig = node.closest('.figure');
+    if (tweenRaf) { cancelAnimationFrame(tweenRaf); tweenRaf = null; }
     if (shown === null || Math.abs(target - shown) < 0.05) {
-      shown = target; node.textContent = target.toFixed(1); return;
+      shown = target; node.textContent = target.toFixed(1);
+      fig && fig.classList.remove('ticking');
+      return;
     }
     const from = shown, start = performance.now(), dur = 260;
-    if (tweenRaf) cancelAnimationFrame(tweenRaf);
     fig && fig.classList.add('ticking');
     const step = (now) => {
       const k = Math.min(1, (now - start) / dur);
       const eased = 1 - Math.pow(1 - k, 3);
       node.textContent = (from + (target - from) * eased).toFixed(1);
       if (k < 1) tweenRaf = requestAnimationFrame(step);
-      else { shown = target; fig && fig.classList.remove('ticking'); }
+      else { shown = target; tweenRaf = null; fig && fig.classList.remove('ticking'); }
     };
     tweenRaf = requestAnimationFrame(step);
   }
@@ -205,15 +207,22 @@
 
   function jump(sel) {
     const t = $(sel);
-    if (t) t.scrollIntoView({ block: 'start' });
+    if (!t) return;
+    t.scrollIntoView({ block: 'start' });
+    if (!t.hasAttribute('tabindex')) t.setAttribute('tabindex', '-1');
+    t.focus({ preventScroll: true });
   }
 
   function updateSelection() {
     const items = pList.querySelectorAll('li[role="option"]');
     items.forEach((li, i) => li.setAttribute('aria-selected', String(i === index)));
     const active = items[index];
-    if (active) pInput.setAttribute('aria-activedescendant', active.id);
-    else pInput.removeAttribute('aria-activedescendant');
+    if (active) {
+      pInput.setAttribute('aria-activedescendant', active.id);
+      active.scrollIntoView({ block: 'nearest' });
+    } else {
+      pInput.removeAttribute('aria-activedescendant');
+    }
   }
 
   function drawPalette() {
