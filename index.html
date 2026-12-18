@@ -1,305 +1,200 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="en" data-theme="light">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>jsaki2 — Android · on-device AI</title>
-<meta name="description" content="jsaki2 — Android systems and on-device AI. Quantized models that run offline, stream into Compose UI, and stay inside a phone's memory and thermal budget." />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23070a0f'/%3E%3Ctext x='16' y='22' font-family='monospace' font-size='15' font-weight='700' fill='%234ade80' text-anchor='middle'%3Ej%3C/text%3E%3C/svg%3E" />
+<title>jsaki2 — Android &amp; on-device AI</title>
+<meta name="description" content="Android engineer. Notes and a small budget calculator for models that run on a phone: weights, KV cache, decode speed, time to first token." />
 <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-<a class="skip" href="#main">Skip to content</a>
-<canvas id="net" aria-hidden="true"></canvas>
-<div class="aurora" aria-hidden="true"></div>
 
-<header class="site-header">
-  <a class="brand" href="#top">
-    <span class="brand-mark" aria-hidden="true">j</span>
-    <span class="brand-name mono">jsaki2</span>
-  </a>
-
-  <nav class="site-nav" aria-label="Sections">
-    <a href="#focus" data-nav="focus">Focus</a>
-    <a href="#lab" data-nav="lab">Lab</a>
-    <a href="#stack" data-nav="stack">Stack</a>
-    <a href="#notes" data-nav="notes">Notes</a>
+<header class="masthead">
+  <a class="wordmark" href="#top">jsaki2</a>
+  <nav class="nav" aria-label="Sections">
+    <a href="#budget">01 Budget</a>
+    <a href="#stack">02 Stack</a>
+    <a href="#notes">03 Notes</a>
   </nav>
-
-  <div class="header-actions">
-    <button class="ghost-btn" id="palette-btn" aria-haspopup="dialog">
-      <span class="mono">Search</span><kbd id="kbd-hint">⌘K</kbd>
-    </button>
-    <button class="icon-btn" id="theme-btn" aria-label="Toggle colour theme" title="Toggle theme (t)">
-      <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path class="icon-moon" d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><circle class="icon-sun" cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" stroke-width="1.7"/></svg>
-    </button>
+  <div class="tools">
+    <button class="kbd" id="palette-btn" aria-haspopup="dialog">Jump <kbd>⌘K</kbd></button>
+    <button class="kbd" id="theme-btn" aria-label="Switch theme">Dark</button>
   </div>
 </header>
 
-<main id="main">
-  <!-- ─────────────────────────── hero ─────────────────────────── -->
-  <section id="top" class="hero reveal">
-    <p class="eyebrow mono">Android · on-device AI · edge inference</p>
-    <h1>Intelligence that runs<br />on the device, not in someone&nbsp;else&rsquo;s datacenter.</h1>
-    <p class="lede">
-      I build Android apps and the inference stack underneath them: quantized models
-      that run offline, stream into Compose UI without dropping frames, and stay inside a
-      phone&rsquo;s memory, power and thermal budget.
+<main id="top">
+
+  <section class="intro">
+    <h1>I build Android apps, and the inference stack underneath them.</h1>
+    <p class="standfirst">
+      Quantized language models that run on the phone: no network call, streaming into Compose
+      without dropping a frame, staying inside the memory and thermal budget the hardware
+      actually has. Kotlin and Compose above, LiteRT / llama.cpp / NNAPI below.
     </p>
-
-    <div class="cta-row">
-      <a class="btn primary" href="#lab">Open the inference lab</a>
-      <a class="btn" href="https://github.com/jsaki2">GitHub</a>
-      <button class="btn" id="copy-email" data-copy="jsaki2@users.noreply.github.com">Copy email</button>
-    </div>
-
-    <div class="terminal-card" id="terminal-card">
-      <div class="terminal-bar">
-        <span class="dot r"></span><span class="dot y"></span><span class="dot g"></span>
-        <span class="terminal-title mono">jsaki2@android — zsh</span>
-        <button class="terminal-skip mono" id="terminal-skip" title="Skip animation">skip</button>
-      </div>
-      <pre class="terminal-body mono" id="terminal-body" aria-live="polite"></pre>
-      <p class="terminal-hint mono">press <kbd>s</kbd> to replay</p>
-    </div>
+    <dl class="meta">
+      <div><dt>Working on</dt><dd>on-device inference, edge retrieval over local notes</dd></div>
+      <div><dt>Comfortable with</dt><dd>Binder &amp; HAL, quantization, token streaming, log-driven debugging</dd></div>
+      <div><dt>Elsewhere</dt><dd><a href="https://github.com/jsaki2">GitHub</a> · <a href="mailto:jsaki2@users.noreply.github.com">Email</a></dd></div>
+    </dl>
   </section>
 
-  <!-- ─────────────────────────── focus ─────────────────────────── -->
-  <section id="focus" class="section reveal">
-    <div class="section-head">
-      <p class="eyebrow mono">01 — Focus</p>
-      <h2>Three layers, one target: latency</h2>
-    </div>
-
-    <div class="focus-grid">
-      <article class="card" tabindex="0">
-        <h3>Android platform</h3>
-        <p class="mono muted">Kotlin · Compose · AOSP</p>
-        <ul>
-          <li>Jetpack Compose UI with strict frame budgets and no main-thread surprises.</li>
-          <li>Coroutines/Flow architectures that survive process death and bad networks.</li>
-          <li>Comfortable below the app layer: Binder, HAL, power and thermal behaviour.</li>
-        </ul>
-      </article>
-
-      <article class="card" tabindex="0">
-        <h3>On-device inference</h3>
-        <p class="mono muted">LiteRT · ONNX Runtime · llama.cpp</p>
-        <ul>
-          <li>int4/int8 quantization, KV-cache sizing, warm-start instead of cold-start.</li>
-          <li>NPU, GPU and CPU delegate selection with measured fallbacks, not guesses.</li>
-          <li>Token streaming into UI with cancellation, backpressure and budget accounting.</li>
-        </ul>
-      </article>
-
-      <article class="card" tabindex="0">
-        <h3>Measurement &amp; tooling</h3>
-        <p class="mono muted">Perfetto · eval harnesses · agent workflows</p>
-        <ul>
-          <li>Latency and memory budgets treated as product requirements, tracked per build.</li>
-          <li>Eval harnesses for edge models, so a release is a number and not an opinion.</li>
-          <li>Small sharp tools and LLM-assisted workflows that shorten the loop.</li>
-        </ul>
-      </article>
-    </div>
-  </section>
-
-  <!-- ─────────────────────────── lab ─────────────────────────── -->
-  <section id="lab" class="section reveal">
-    <div class="section-head">
-      <p class="eyebrow mono">02 — Lab</p>
-      <h2>On-device inference budget</h2>
-      <p class="section-sub">
-        A roofline estimate, not a benchmark. Weights are exact; decode speed assumes a
-        memory-bandwidth-bound kernel at a stated efficiency. Drag anything.
+  <section id="budget" class="section">
+    <div class="gutter"><span class="num">01</span></div>
+    <div class="body">
+      <h2>Memory and speed budget</h2>
+      <p class="lede">
+        The arithmetic I use before committing to a model size. Weights and KV cache are exact;
+        decode speed assumes a bandwidth-bound kernel, so treat it as a ceiling, not a promise.
       </p>
-    </div>
 
-    <div class="lab-grid">
-      <form class="panel controls" id="calc" autocomplete="off">
-        <div class="control">
-          <label for="params">Parameters <output class="mono" id="params-out">3.0 B</output></label>
-          <input type="range" id="params" min="0.5" max="14" step="0.5" value="3" />
-          <div class="ticks mono"><span>0.5B</span><span>3B</span><span>7B</span><span>14B</span></div>
+      <div class="calc">
+        <form class="fields" id="calc" autocomplete="off">
+          <label class="field">
+            <span class="field-label">Parameters <output id="params-out">3.0 B</output></span>
+            <input type="range" id="params" min="0.5" max="14" step="0.5" value="3" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Context <output id="ctx-out">4 096 tok</output></span>
+            <input type="range" id="ctx" min="512" max="16384" step="512" value="4096" />
+          </label>
+
+          <label class="field">
+            <span class="field-label">Efficiency <output id="eff-out">55 %</output></span>
+            <input type="range" id="eff" min="20" max="80" step="5" value="55" />
+          </label>
+
+          <fieldset class="field">
+            <legend class="field-label">Weights</legend>
+            <div class="radios">
+              <label><input type="radio" name="bits" value="4" checked /><span>int4</span></label>
+              <label><input type="radio" name="bits" value="8" /><span>int8</span></label>
+              <label><input type="radio" name="bits" value="16" /><span>fp16</span></label>
+            </div>
+          </fieldset>
+
+          <label class="field">
+            <span class="field-label">Bandwidth</span>
+            <select id="bw">
+              <option value="25">LPDDR5 · 25 GB/s</option>
+              <option value="51" selected>LPDDR5X · 51 GB/s</option>
+              <option value="68">LPDDR5T · 68 GB/s</option>
+            </select>
+          </label>
+
+          <label class="field">
+            <span class="field-label">Device memory</span>
+            <select id="ram">
+              <option value="8">8 GB</option>
+              <option value="12" selected>12 GB</option>
+              <option value="16">16 GB</option>
+            </select>
+          </label>
+        </form>
+
+        <div class="readout">
+          <p class="figure"><span id="out-tps">11.8</span><span class="figure-unit">tok/s decode</span></p>
+          <p class="verdict" id="out-verdict">—</p>
+
+          <table class="figures">
+            <caption class="sr-only">Estimated memory and latency</caption>
+            <tbody>
+              <tr><th scope="row">weights</th><td id="out-weights">—</td></tr>
+              <tr><th scope="row">kv cache</th><td id="out-kv">—</td></tr>
+              <tr><th scope="row">resident</th><td id="out-total">—</td></tr>
+              <tr><th scope="row">of usable RAM</th><td id="out-usable">—</td></tr>
+              <tr><th scope="row">prefill</th><td id="out-prefill">—</td></tr>
+              <tr><th scope="row">first token</th><td id="out-ttft">—</td></tr>
+              <tr><th scope="row">effective bandwidth</th><td id="out-bound">—</td></tr>
+            </tbody>
+          </table>
+
+          <p class="actions">
+            <button class="link" type="button" id="preset-small">3B int4</button>
+            <button class="link" type="button" id="preset-max">7B int4</button>
+            <button class="link" type="button" id="copy-report">Copy as text</button>
+          </p>
         </div>
-
-        <div class="control">
-          <label for="ctx">Context window <output class="mono" id="ctx-out">4 096 tok</output></label>
-          <input type="range" id="ctx" min="512" max="16384" step="512" value="4096" />
-        </div>
-
-        <fieldset class="control">
-          <legend>Weight precision</legend>
-          <div class="segmented" role="radiogroup" aria-label="Weight precision">
-            <label><input type="radio" name="bits" value="4" checked /><span class="mono">int4</span></label>
-            <label><input type="radio" name="bits" value="8" /><span class="mono">int8</span></label>
-            <label><input type="radio" name="bits" value="16" /><span class="mono">fp16</span></label>
-          </div>
-        </fieldset>
-
-        <div class="control">
-          <label for="bw">Memory bandwidth</label>
-          <select id="bw">
-            <option value="25">LPDDR5 · mid-range (25 GB/s)</option>
-            <option value="51" selected>LPDDR5X · flagship (51 GB/s)</option>
-            <option value="68">LPDDR5T · flagship (68 GB/s)</option>
-          </select>
-        </div>
-
-        <div class="control">
-          <label for="ram">Device memory · reserve 3 GB for the OS</label>
-          <select id="ram">
-            <option value="8">8 GB</option>
-            <option value="12" selected>12 GB</option>
-            <option value="16">16 GB</option>
-          </select>
-        </div>
-
-        <div class="control">
-          <label for="eff">Kernel efficiency <output class="mono" id="eff-out">55 %</output></label>
-          <input type="range" id="eff" min="20" max="80" step="5" value="55" />
-        </div>
-
-        <div class="panel-actions">
-          <button type="button" class="btn small" id="preset-small">Preset: mobile 3B</button>
-          <button type="button" class="btn small" id="preset-max">Preset: 7B int4</button>
-          <button type="button" class="btn small" id="copy-report">Copy report</button>
-        </div>
-      </form>
-
-      <div class="panel results" aria-live="polite">
-        <div class="big-stat">
-          <p class="mono muted">decode · tokens/s</p>
-          <p class="big mono" id="out-tps">—</p>
-          <p class="mono muted" id="out-verdict">—</p>
-        </div>
-
-        <div class="stat-row">
-          <div><p class="mono muted">weights</p><p class="stat mono" id="out-weights">—</p></div>
-          <div><p class="mono muted">kv cache</p><p class="stat mono" id="out-kv">—</p></div>
-          <div><p class="mono muted">resident</p><p class="stat mono" id="out-total">—</p></div>
-        </div>
-
-        <div class="bars" aria-hidden="true">
-          <div class="bar"><span class="bar-fill weights" id="bar-weights"></span></div>
-          <div class="bar"><span class="bar-fill kv" id="bar-kv"></span></div>
-          <div class="bar-labels mono"><span id="legend-weights">weights</span><span id="legend-kv">kv</span><span id="legend-free">free</span></div>
-        </div>
-
-        <dl class="readout mono">
-          <div><dt>prefill</dt><dd id="out-prefill">—</dd></div>
-          <div><dt>first token</dt><dd id="out-ttft">—</dd></div>
-          <div><dt>bandwidth bound</dt><dd id="out-bound">—</dd></div>
-          <div><dt>fits in RAM</dt><dd id="out-fits">—</dd></div>
-        </dl>
-
-        <p class="footnote">
-          Model: <span class="mono">decode ≈ BW × eff ÷ (weights + kv)</span>,
-          28 layers × 8 KV heads × 128 head-dim, fp16 cache.
-          Real phones vary with thermal state and driver quality — measure on device.
-        </p>
       </div>
+
+      <p class="note">
+        decode ≈ bandwidth × efficiency ÷ resident bytes · first token ≈ context ÷ prefill rate.
+        KV cache counted at fp16, 28 layers × 8 KV heads × 128 head-dim, 3 GB left to the OS.
+      </p>
+
+      <table class="reference">
+        <caption>Reference points, 12 GB device at 51 GB/s and 55 % efficiency</caption>
+        <thead>
+          <tr><th scope="col">Model</th><th scope="col">Weights</th><th scope="col">Context</th><th scope="col" class="r">Resident</th><th scope="col" class="r">Decode</th><th scope="col" class="r">First token</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>0.5B</td><td>int4</td><td>2 048</td><td class="r">0.88 GB</td><td class="r">31.7 tok/s</td><td class="r">0.18 s</td></tr>
+          <tr><td>3B</td><td>int4</td><td>4 096</td><td class="r">2.37 GB</td><td class="r">11.8 tok/s</td><td class="r">1.61 s</td></tr>
+          <tr><td>3B</td><td>int8</td><td>4 096</td><td class="r">3.87 GB</td><td class="r">7.2 tok/s</td><td class="r">1.61 s</td></tr>
+          <tr><td>7B</td><td>int4</td><td>4 096</td><td class="r">4.37 GB</td><td class="r">6.4 tok/s</td><td class="r">3.69 s</td></tr>
+          <tr><td>7B</td><td>int4</td><td>8 192</td><td class="r">4.84 GB</td><td class="r">5.8 tok/s</td><td class="r">7.33 s</td></tr>
+        </tbody>
+      </table>
     </div>
   </section>
 
-  <!-- ─────────────────────────── stack ─────────────────────────── -->
-  <section id="stack" class="section reveal">
-    <div class="section-head">
-      <p class="eyebrow mono">03 — Stack</p>
-      <h2>What I actually reach for</h2>
-      <p class="section-sub">Type to filter.</p>
+  <section id="stack" class="section">
+    <div class="gutter"><span class="num">02</span></div>
+    <div class="body">
+      <h2>Stack</h2>
+      <dl class="list">
+        <div><dt>Android</dt><dd>Kotlin · Jetpack Compose · Coroutines/Flow · Room · WorkManager · Gradle · Perfetto</dd></div>
+        <div><dt>Platform</dt><dd>AOSP internals · Binder/AIDL · HAL · kernel and driver reading · power and thermal</dd></div>
+        <div><dt>On-device AI</dt><dd>LiteRT · ONNX Runtime Mobile · llama.cpp · MediaPipe · ExecuTorch</dd></div>
+        <div><dt>Model work</dt><dd>int4/int8 quantization · LoRA · KV-cache budgeting · speculative decoding · token streaming</dd></div>
+        <div><dt>Hardware</dt><dd>Hexagon/NNAPI delegates · GPU delegates · CPU NEON paths · memory and thermal profiling</dd></div>
+        <div><dt>Tooling</dt><dd>Python · C/C++ · TypeScript · Docker · git worktrees · LLM-agent workflows</dd></div>
+      </dl>
     </div>
-
-    <div class="filter-row">
-      <label class="visually-hidden" for="stack-filter">Filter stack</label>
-      <input id="stack-filter" class="filter-input mono" placeholder="filter · e.g. npu, kotlin, quant" />
-      <span class="mono muted" id="stack-count"></span>
-    </div>
-
-    <ul class="chips" id="chips">
-      <li class="chip" data-tags="android ui">Kotlin</li>
-      <li class="chip" data-tags="android ui">Jetpack Compose</li>
-      <li class="chip" data-tags="android async">Coroutines / Flow</li>
-      <li class="chip" data-tags="android storage">Room</li>
-      <li class="chip" data-tags="android build">Gradle · AGP</li>
-      <li class="chip" data-tags="android profiling">Perfetto · systrace</li>
-      <li class="chip" data-tags="android low-level">AOSP internals</li>
-      <li class="chip" data-tags="android low-level">Binder / AIDL</li>
-      <li class="chip" data-tags="android low-level">HAL · kernel reading</li>
-      <li class="chip" data-tags="ai runtime">LiteRT (TFLite)</li>
-      <li class="chip" data-tags="ai runtime">ONNX Runtime Mobile</li>
-      <li class="chip" data-tags="ai runtime">llama.cpp</li>
-      <li class="chip" data-tags="ai runtime">MediaPipe</li>
-      <li class="chip" data-tags="ai runtime">ExecuTorch</li>
-      <li class="chip" data-tags="ai model">int4 / int8 quantization</li>
-      <li class="chip" data-tags="ai model">LoRA fine-tuning</li>
-      <li class="chip" data-tags="ai model">KV-cache budgeting</li>
-      <li class="chip" data-tags="ai model">speculative decoding</li>
-      <li class="chip" data-tags="ai hw">NPU / NNAPI delegates</li>
-      <li class="chip" data-tags="ai hw">GPU delegates</li>
-      <li class="chip" data-tags="ai hw">thermal profiling</li>
-      <li class="chip" data-tags="lang">Python</li>
-      <li class="chip" data-tags="lang">Kotlin</li>
-      <li class="chip" data-tags="lang">C / C++</li>
-      <li class="chip" data-tags="lang">TypeScript</li>
-      <li class="chip" data-tags="tools">Docker</li>
-      <li class="chip" data-tags="tools">Git worktrees</li>
-      <li class="chip" data-tags="tools">LLM agent workflows</li>
-      <li class="chip" data-tags="tools">MCP</li>
-    </ul>
   </section>
 
-  <!-- ─────────────────────────── notes ─────────────────────────── -->
-  <section id="notes" class="section reveal">
-    <div class="section-head">
-      <p class="eyebrow mono">04 — Notes</p>
-      <h2>Working principles</h2>
+  <section id="notes" class="section">
+    <div class="gutter"><span class="num">03</span></div>
+    <div class="body">
+      <h2>Notes</h2>
+      <ol class="notes">
+        <li><p><b>Offline first.</b> The network is an optimisation, not a dependency. Anything that has to work on a plane has to work in the code.</p></li>
+        <li><p><b>Measure on the device.</b> Desktop benchmarks lie about phones; throttling arrives before the third prompt.</p></li>
+        <li><p><b>Latency is the feature.</b> Time to first token decides whether people keep using it. Throughput is what you tune afterwards.</p></li>
+        <li><p><b>Small models, good retrieval.</b> A well-fed 3B beats a starved 70B, and fits in the afternoon.</p></li>
+        <li><p><b>Privacy is architecture.</b> Data that never leaves the device cannot leak from a server that never had it.</p></li>
+      </ol>
     </div>
-
-    <ol class="rules">
-      <li><span class="mono rule-num">01</span><div><h3>Offline by default</h3><p>The network is an optimisation, never a dependency. Anything that must work on a plane must work in the code.</p></div></li>
-      <li><span class="mono rule-num">02</span><div><h3>Measure on the device</h3><p>Desktop benchmarks lie about phones. Thermal throttling arrives before the third prompt.</p></div></li>
-      <li><span class="mono rule-num">03</span><div><h3>Latency is a feature</h3><p>Time to first token beats total throughput. Users forgive slow answers, not dead air.</p></div></li>
-      <li><span class="mono rule-num">04</span><div><h3>Small models, sharp tools</h3><p>A well-fed 3B with good retrieval beats a starved 70B with none.</p></div></li>
-      <li><span class="mono rule-num">05</span><div><h3>Privacy is architecture</h3><p>Data that never leaves the device cannot leak from a server that never had it.</p></div></li>
-    </ol>
   </section>
+
 </main>
 
-<footer class="site-footer">
-  <div class="footer-row">
-    <p class="mono muted">jsaki2 · Android &amp; on-device AI</p>
-    <nav class="footer-links" aria-label="Elsewhere">
-      <a href="https://github.com/jsaki2">GitHub</a>
-      <a href="mailto:jsaki2@users.noreply.github.com">Email</a>
-      <button class="link-btn" id="shortcuts-btn">Shortcuts <kbd>?</kbd></button>
-    </nav>
-  </div>
-  <p class="mono muted tiny">Static page. No trackers, no cookies, no external requests.</p>
+<footer class="footer">
+  <p>jsaki2 · Android &amp; on-device AI</p>
+  <p class="footer-links">
+    <a href="https://github.com/jsaki2">github.com/jsaki2</a>
+    <a href="mailto:jsaki2@users.noreply.github.com">email</a>
+    <button class="link" id="shortcuts-btn" type="button">shortcuts</button>
+  </p>
 </footer>
 
-<!-- command palette -->
-<dialog id="palette" class="palette" aria-label="Command palette">
+<dialog id="palette" class="palette" aria-label="Jump to a section">
   <div class="palette-head">
-    <span class="mono muted">›</span>
-    <input id="palette-input" class="mono" placeholder="Jump to a section, copy email, toggle theme…" aria-label="Command" />
+    <input id="palette-input" placeholder="Jump to…" aria-label="Command" autocomplete="off" />
     <kbd>esc</kbd>
   </div>
   <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commands"></ul>
-  <p class="palette-foot mono muted"><kbd>↑</kbd><kbd>↓</kbd> navigate · <kbd>↵</kbd> run</p>
 </dialog>
 
-<!-- shortcuts -->
 <dialog id="shortcuts" class="shortcuts" aria-label="Keyboard shortcuts">
-  <h2>Keyboard</h2>
-  <dl class="mono">
-    <div><dt><kbd>⌘K</kbd> / <kbd>Ctrl K</kbd></dt><dd>command palette</dd></div>
-    <div><dt><kbd>t</kbd></dt><dd>toggle theme</dd></div>
-    <div><dt><kbd>s</kbd></dt><dd>replay terminal</dd></div>
-    <div><dt><kbd>?</kbd></dt><dd>this dialog</dd></div>
+  <h2>Keys</h2>
+  <dl>
+    <div><dt><kbd>⌘K</kbd> / <kbd>ctrl k</kbd></dt><dd>jump</dd></div>
+    <div><dt><kbd>t</kbd></dt><dd>theme</dd></div>
+    <div><dt><kbd>?</kbd></dt><dd>this list</dd></div>
     <div><dt><kbd>esc</kbd></dt><dd>close</dd></div>
   </dl>
-  <form method="dialog"><button class="btn">Close</button></form>
+  <form method="dialog"><button class="link">Close</button></form>
 </dialog>
 
 <script src="app.js"></script>
