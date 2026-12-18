@@ -47,7 +47,7 @@
     const decode = (bw * eff) / resident;
     const prefill = (tops * 1e12 * 0.35) / (2 * params * 1e9);
     const ttft = ctx / prefill + 0.045;
-    const usable = ram - 3;
+    const usable = ram * 0.45;
     return { params, ctx, bits, bw, ram, eff, weights, kv, resident, decode, prefill, ttft, usable };
   }
 
@@ -207,24 +207,35 @@
     if (t) t.scrollIntoView({ block: 'start' });
   }
 
+  function updateSelection() {
+    const items = pList.querySelectorAll('li[role="option"]');
+    items.forEach((li, i) => li.setAttribute('aria-selected', String(i === index)));
+    const active = items[index];
+    if (active) pInput.setAttribute('aria-activedescendant', active.id);
+    else pInput.removeAttribute('aria-activedescendant');
+  }
+
   function drawPalette() {
     const q = pInput.value.trim().toLowerCase();
     matches = commands.filter((c) => !q || c.label.toLowerCase().includes(q));
     index = Math.min(index, Math.max(0, matches.length - 1));
     pList.innerHTML = '';
     if (!matches.length) {
+      pInput.removeAttribute('aria-activedescendant');
       pList.innerHTML = '<li><span>No match</span></li>';
       return;
     }
     matches.forEach((c, i) => {
       const li = document.createElement('li');
+      li.id = `palette-opt-${i}`;
       li.setAttribute('role', 'option');
       li.setAttribute('aria-selected', String(i === index));
       li.innerHTML = `<span>${c.label}</span><span>${c.kind}</span>`;
-      li.addEventListener('mouseenter', () => { index = i; drawPalette(); });
+      li.addEventListener('mouseenter', () => { index = i; updateSelection(); });
       li.addEventListener('click', () => { palette.close(); c.run(); });
       pList.append(li);
     });
+    updateSelection();
   }
 
   $('#palette-btn').addEventListener('click', () => {
@@ -232,8 +243,8 @@
   });
   pInput.addEventListener('input', () => { index = 0; drawPalette(); });
   pInput.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowDown') { e.preventDefault(); index = Math.min(index + 1, matches.length - 1); drawPalette(); }
-    else if (e.key === 'ArrowUp') { e.preventDefault(); index = Math.max(index - 1, 0); drawPalette(); }
+    if (e.key === 'ArrowDown') { e.preventDefault(); index = Math.min(index + 1, matches.length - 1); updateSelection(); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); index = Math.max(index - 1, 0); updateSelection(); }
     else if (e.key === 'Enter') { e.preventDefault(); const c = matches[index]; if (c) { palette.close(); c.run(); } }
   });
 

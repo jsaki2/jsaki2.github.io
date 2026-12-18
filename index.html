@@ -133,20 +133,20 @@
 
       <p class="note">
         decode ≈ bandwidth × efficiency ÷ resident bytes · first token ≈ context ÷ prefill rate.
-        KV cache counted at fp16, 28 layers × 8 KV heads × 128 head-dim, 3 GB left to the OS.
+        KV cache counted at fp16, 28 layers × 8 KV heads × 128 head-dim, 45 % of RAM budgeted for the model.
       </p>
 
       <table class="reference">
         <caption>Reference points, 12 GB device at 51 GB/s and 55 % efficiency</caption>
         <thead>
-          <tr><th scope="col">Model</th><th scope="col">Weights</th><th scope="col">Context</th><th scope="col" class="r">Resident</th><th scope="col" class="r">Decode</th><th scope="col" class="r">First token</th></tr>
+          <tr><th scope="col">Model</th><th scope="col">Context</th><th scope="col" class="r">Resident</th><th scope="col" class="r">Decode</th><th scope="col" class="r">First token</th></tr>
         </thead>
         <tbody>
-          <tr><td>0.5B</td><td>int4</td><td>2 048</td><td class="r">0.88 GB</td><td class="r">31.7 tok/s</td><td class="r">0.18 s</td></tr>
-          <tr><td>3B</td><td>int4</td><td>4 096</td><td class="r">2.37 GB</td><td class="r">11.8 tok/s</td><td class="r">1.61 s</td></tr>
-          <tr><td>3B</td><td>int8</td><td>4 096</td><td class="r">3.87 GB</td><td class="r">7.2 tok/s</td><td class="r">1.61 s</td></tr>
-          <tr><td>7B</td><td>int4</td><td>4 096</td><td class="r">4.37 GB</td><td class="r">6.4 tok/s</td><td class="r">3.69 s</td></tr>
-          <tr><td>7B</td><td>int4</td><td>8 192</td><td class="r">4.84 GB</td><td class="r">5.8 tok/s</td><td class="r">7.33 s</td></tr>
+          <tr><td>0.5B int4</td><td>2 048</td><td class="r">0.88 GB</td><td class="r">31.7 tok/s</td><td class="r">0.18 s</td></tr>
+          <tr><td>3B int4</td><td>4 096</td><td class="r">2.37 GB</td><td class="r">11.8 tok/s</td><td class="r">1.61 s</td></tr>
+          <tr><td>3B int8</td><td>4 096</td><td class="r">3.87 GB</td><td class="r">7.2 tok/s</td><td class="r">1.61 s</td></tr>
+          <tr><td>7B int4</td><td>4 096</td><td class="r">4.37 GB</td><td class="r">6.4 tok/s</td><td class="r">3.69 s</td></tr>
+          <tr><td>7B int4</td><td>8 192</td><td class="r">4.84 GB</td><td class="r">5.8 tok/s</td><td class="r">7.33 s</td></tr>
         </tbody>
       </table>
     </div>
@@ -194,7 +194,7 @@
 
 <dialog id="palette" class="palette" aria-label="Jump to a section">
   <div class="palette-head">
-    <input id="palette-input" placeholder="Jump to…" aria-label="Command" autocomplete="off" />
+    <input id="palette-input" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" placeholder="Jump to…" aria-label="Command" autocomplete="off" />
     <kbd>esc</kbd>
   </div>
   <ul id="palette-list" class="palette-list" role="listbox" aria-label="Commands"></ul>
@@ -211,6 +211,6 @@
   <form method="dialog"><button class="link">Close</button></form>
 </dialog>
 
-<script src="app.js?v=20261218g"></script>
+<script src="app.js?v=20261218h"></script>
 </body>
 </html>
