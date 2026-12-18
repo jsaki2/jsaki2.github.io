@@ -376,3 +376,7 @@ input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.6); }
   .intro > * { animation: none; opacity: 1; transform: none; }
   .progress span { transition: none; }
 }
+
+.spark-base { stroke: var(--rule); stroke-width: 1; }
+.spark-ax { font-family: var(--mono); font-size: 7px; fill: var(--muted); letter-spacing: .04em; }
+.spark { margin-bottom: 14px; }
