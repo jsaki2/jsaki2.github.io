@@ -201,7 +201,7 @@
     { label: 'Copy current budget', kind: 'action', run: () => copy(report(), 'copied') },
     { label: 'Preset — 3B int4, 4K', kind: 'action', run: () => { preset(3, 4, 4096, '28,8,128', '51', '45', '12', 55); jump('#budget'); } },
     { label: 'Preset — 7B int4, 8K', kind: 'action', run: () => { preset(7, 4, 8192, '28,4,128', '68', '75', '16', 65); jump('#budget'); } },
-    { label: 'Email', kind: 'link', run: () => { location.href = 'mailto:jsaki2@users.noreply.github.com'; } },
+    { label: 'Email', kind: 'link', run: () => { location.href = 'mailto:ahuwxyj@gmail.com'; } },
     { label: 'GitHub profile', kind: 'link', run: () => window.open('https://github.com/jsaki2', '_blank', 'noopener') }
   ];
 
