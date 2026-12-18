@@ -50,14 +50,69 @@
     return { params, ctx, bits, bw, ram, eff, weights, kv, resident, decode, prefill, ttft, usable };
   }
 
+  /* tween the headline figure so changing a slider feels like turning a dial */
+  let shown = null, tweenRaf = null;
+  function setFigure(target) {
+    const node = el.tps;
+    const fig = node.closest('.figure');
+    if (shown === null || Math.abs(target - shown) < 0.05) {
+      shown = target; node.textContent = target.toFixed(1); return;
+    }
+    const from = shown, start = performance.now(), dur = 260;
+    if (tweenRaf) cancelAnimationFrame(tweenRaf);
+    fig && fig.classList.add('ticking');
+    const step = (now) => {
+      const k = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - k, 3);
+      node.textContent = (from + (target - from) * eased).toFixed(1);
+      if (k < 1) tweenRaf = requestAnimationFrame(step);
+      else { shown = target; fig && fig.classList.remove('ticking'); }
+    };
+    tweenRaf = requestAnimationFrame(step);
+  }
+
+  /* decode tok/s across the parameter range at the current settings */
+  function drawSpark(r) {
+    const W = 160, H = 40, N = 28;
+    const pts = [];
+    let max = 0;
+    for (let i = 0; i <= N; i++) {
+      const p = 0.5 + (13.5 * i) / N;
+      const w = (p * r.bits) / 8;
+      const dec = (r.bw * r.eff) / (w + r.kv + 0.4);
+      pts.push([p, dec]);
+      max = Math.max(max, dec);
+    }
+    const x = (p) => ((p - 0.5) / 13.5) * W;
+    const y = (d) => H - 3 - (d / max) * (H - 8);
+    const d = pts.map(([p, v], i) => `${i ? 'L' : 'M'}${x(p).toFixed(1)} ${y(v).toFixed(1)}`).join(' ');
+    const line = document.getElementById('spark-line');
+    const area = document.getElementById('spark-area');
+    const dot = document.getElementById('spark-dot');
+    if (!line) return;
+    line.setAttribute('d', d);
+    area.setAttribute('d', `${d} L${W} ${H} L0 ${H} Z`);
+    dot.setAttribute('cx', x(r.params).toFixed(1));
+    dot.setAttribute('cy', y(r.decode).toFixed(1));
+  }
+
+  const fillTrack = () => {
+    [el.params, el.ctx, el.eff].forEach((inp) => {
+      const min = +inp.min, max = +inp.max, v = +inp.value;
+      inp.style.setProperty('--p', `${((v - min) / (max - min)) * 100}%`);
+    });
+  };
+
   function render() {
     const r = compute();
+    fillTrack();
 
     el.paramsOut.textContent = `${r.params.toFixed(1)} B`;
     el.ctxOut.textContent = `${r.ctx.toLocaleString('en-US').replace(/,/g, ' ')} tok`;
     el.effOut.textContent = `${Math.round(r.eff * 100)} %`;
 
-    el.tps.textContent = r.decode.toFixed(1);
+    setFigure(r.decode);
+    drawSpark(r);
     el.weights.textContent = `${nf(r.weights)} GB`;
     el.kv.textContent = `${nf(r.kv)} GB`;
     el.total.textContent = `${nf(r.resident)} GB`;
@@ -180,6 +235,18 @@
     else if (e.key === 'ArrowUp') { e.preventDefault(); index = Math.max(index - 1, 0); drawPalette(); }
     else if (e.key === 'Enter') { e.preventDefault(); const c = matches[index]; if (c) { palette.close(); c.run(); } }
   });
+
+  /* ── scroll progress ───────────────────────────────────── */
+  const bar = document.getElementById('progress-bar');
+  if (bar) {
+    const paint = () => {
+      const h = document.documentElement.scrollHeight - innerHeight;
+      bar.style.width = `${h > 0 ? Math.min(100, (scrollY / h) * 100) : 0}%`;
+    };
+    addEventListener('scroll', paint, { passive: true });
+    addEventListener('resize', paint);
+    paint();
+  }
 
   /* ── keyboard ──────────────────────────────────────────── */
   const shortcuts = $('#shortcuts');

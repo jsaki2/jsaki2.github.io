@@ -9,11 +9,12 @@
 <meta property="og:type" content="website" />
 <title>jsaki2 — Android &amp; on-device AI</title>
 <meta name="description" content="Android engineer. Notes and a small budget calculator for models that run on a phone: weights, KV cache, decode speed, time to first token." />
-<link rel="stylesheet" href="styles.css?v=20261218c" />
+<link rel="stylesheet" href="styles.css?v=20261218d" />
 </head>
 <body>
 <a class="skip" href="#budget">Skip to the calculator</a>
 
+<div class="progress" aria-hidden="true"><span id="progress-bar"></span></div>
 <header class="masthead">
   <a class="wordmark" href="#top">jsaki2</a>
   <nav class="nav" aria-label="Sections">
@@ -30,7 +31,7 @@
 <main id="top">
 
   <section class="intro">
-    <h1>I build Android apps, and the inference stack underneath them.</h1>
+    <h1>I build Android apps, and <em>the inference stack underneath them</em>.</h1>
     <p class="standfirst">
       Quantized language models that run on the phone: no network call, streaming into Compose
       without dropping a frame, staying inside the memory and thermal budget the hardware
@@ -99,6 +100,11 @@
 
         <div class="readout" aria-live="polite">
           <p class="figure"><span id="out-tps">11.8</span><span class="figure-unit">tok/s decode</span></p>
+          <svg class="spark" id="spark" viewBox="0 0 160 40" aria-hidden="true">
+            <path class="spark-area" id="spark-area" d=""></path>
+            <path class="spark-line" id="spark-line" d=""></path>
+            <circle class="spark-dot" id="spark-dot" cx="0" cy="0" r="2.6"></circle>
+          </svg>
           <p class="verdict" id="out-verdict" role="status">—</p>
 
           <table class="figures">
@@ -202,6 +208,6 @@
   <form method="dialog"><button class="link">Close</button></form>
 </dialog>
 
-<script src="app.js?v=20261218c"></script>
+<script src="app.js?v=20261218d"></script>
 </body>
 </html>

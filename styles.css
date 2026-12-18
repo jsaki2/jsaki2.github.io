@@ -267,3 +267,112 @@ dialog::backdrop { background: rgba(20, 21, 26, 0.28); }
   .section { border-color: #ddd; page-break-inside: avoid; }
   .field input[type="range"], .field select { display: none; }
 }
+
+/* ══════════════════════════════════════════════════════════════
+   liveliness — movement that carries information
+   ══════════════════════════════════════════════════════════════ */
+
+:root {
+  --serif: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif;
+  --rise: cubic-bezier(.22,.68,.24,1);
+}
+
+/* 1 · a serif headline against a sans body: the page gets a voice */
+.intro h1 {
+  font-family: var(--serif);
+  font-weight: 500;
+  letter-spacing: -0.012em;
+  line-height: 1.14;
+  font-size: clamp(1.85rem, 4vw, 2.75rem);
+}
+.intro h1 em {
+  font-style: italic;
+  letter-spacing: -0.005em;
+}
+.section h2 { letter-spacing: -0.008em; }
+.section h2::after {
+  content: "";
+  display: block;
+  width: 28px; height: 1px;
+  margin-top: 10px;
+  background: var(--accent);
+  transform-origin: left;
+  transform: scaleX(0.4);
+  transition: transform .4s var(--rise);
+}
+.section:hover h2::after { transform: scaleX(1); }
+
+/* 2 · entrance: lines settle in, one after another */
+.intro > * { animation: rise .62s var(--rise) both; }
+.intro > *:nth-child(1) { animation-delay: .04s; }
+.intro > *:nth-child(2) { animation-delay: .12s; }
+.intro > *:nth-child(3) { animation-delay: .2s; }
+@keyframes rise {
+  from { opacity: 0; transform: translateY(9px); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* 3 · links draw themselves in */
+a {
+  text-decoration: none;
+  background-image: linear-gradient(currentColor, currentColor);
+  background-repeat: no-repeat;
+  background-size: 0% 1px;
+  background-position: 0 100%;
+  transition: background-size .28s var(--rise), color .18s;
+  padding-bottom: 1px;
+}
+a:hover { background-size: 100% 1px; }
+
+/* 4 · sliders: filled track, thumb that reacts */
+input[type="range"] { --p: 50%; }
+input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg,
+    var(--accent) 0 var(--p),
+    var(--rule-strong) var(--p) 100%);
+}
+input[type="range"]::-moz-range-track {
+  background: linear-gradient(90deg,
+    var(--accent) 0 var(--p),
+    var(--rule-strong) var(--p) 100%);
+}
+input[type="range"]::-webkit-slider-thumb {
+  transition: transform .16s var(--rise), background .16s;
+}
+input[type="range"]:hover::-webkit-slider-thumb,
+input[type="range"]:focus-visible::-webkit-slider-thumb { transform: scale(1.35); background: var(--accent); }
+input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.6); }
+
+/* 5 · scroll progress */
+.progress {
+  position: fixed; top: 0; left: 0; right: 0; height: 2px; z-index: 40;
+  background: transparent; pointer-events: none;
+}
+.progress span {
+  display: block; height: 100%; width: 0;
+  background: var(--accent);
+  transform-origin: left;
+  transition: width .12s linear;
+}
+
+/* 6 · the sparkline */
+.spark { display: block; width: 100%; max-width: 220px; height: 40px; margin: 2px 0 12px; overflow: visible; }
+.spark-line { fill: none; stroke: var(--accent); stroke-width: 1.4; stroke-linejoin: round; }
+.spark-area { fill: var(--accent); fill-opacity: 0.08; stroke: none; }
+.spark-dot { fill: var(--ink); transition: r .12s var(--rise); }
+.spark-dot:hover { r: 3.6; }
+
+/* 7 · the figure itself ticks */
+.figure span:first-child { transition: color .2s; }
+.figure.ticking span:first-child { color: var(--accent); }
+
+/* 8 · section numbers lean in on hover */
+.gutter .num { transition: transform .3s var(--rise), color .2s; display: inline-block; }
+.section:hover .gutter .num { transform: translateX(4px); color: var(--accent); }
+
+::selection { background: var(--accent); color: var(--paper); }
+
+@media (prefers-reduced-motion: reduce) {
+  .intro > * { animation: none; opacity: 1; transform: none; }
+  .progress span { transition: none; }
+}
