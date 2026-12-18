@@ -3,11 +3,16 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
+<meta name="theme-color" content="#f7f6f3" />
+<meta property="og:title" content="jsaki2 — Android &amp; on-device AI" />
+<meta property="og:description" content="The memory and speed budget for running language models on a phone, with the arithmetic shown." />
+<meta property="og:type" content="website" />
 <title>jsaki2 — Android &amp; on-device AI</title>
 <meta name="description" content="Android engineer. Notes and a small budget calculator for models that run on a phone: weights, KV cache, decode speed, time to first token." />
-<link rel="stylesheet" href="styles.css?v=20261218a" />
+<link rel="stylesheet" href="styles.css?v=20261218c" />
 </head>
 <body>
+<a class="skip" href="#budget">Skip to the calculator</a>
 
 <header class="masthead">
   <a class="wordmark" href="#top">jsaki2</a>
@@ -92,9 +97,9 @@
           </label>
         </form>
 
-        <div class="readout">
+        <div class="readout" aria-live="polite">
           <p class="figure"><span id="out-tps">11.8</span><span class="figure-unit">tok/s decode</span></p>
-          <p class="verdict" id="out-verdict">—</p>
+          <p class="verdict" id="out-verdict" role="status">—</p>
 
           <table class="figures">
             <caption class="sr-only">Estimated memory and latency</caption>
@@ -197,6 +202,6 @@
   <form method="dialog"><button class="link">Close</button></form>
 </dialog>
 
-<script src="app.js?v=20261218a"></script>
+<script src="app.js?v=20261218c"></script>
 </body>
 </html>
